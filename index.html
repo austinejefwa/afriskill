@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>AfriSkill AI</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background:#0a0a0a;color:#ede9e3;font-family:system-ui,-apple-system,sans-serif;overflow-x:hidden}
+:root{--gold:#F5A623;--amb:#E08818;--deep:#0a0a0a;--surf:#131313;--card:#1a1a1a;--bord:#252525;--text:#ede9e3;--mut:#6b6560;--grn:#27AE60;--red:#E74C3C;--ora:#FF6B35}
+input,select,textarea,button{font-family:inherit}
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.up{animation:up .3s ease both}
+.pulse{animation:pulse 2s infinite}
+#header{position:sticky;top:0;z-index:99;background:rgba(10,10,10,.97);border-bottom:1px solid var(--bord);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#logo{font-size:19px;font-weight:800;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}
+#logo-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+#header-right{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.badge{font-size:10px;padding:3px 9px;border-radius:20px;background:rgba(245,166,35,.12);color:var(--gold);border:1px solid rgba(245,166,35,.3)}
+#key-btn{font-size:10px;padding:3px 9px;border-radius:20px;border:1px solid rgba(255,107,53,.3);background:rgba(255,107,53,.1);color:var(--ora);cursor:pointer}
+#key-btn.live{border-color:rgba(39,174,96,.3);background:rgba(39,174,96,.1);color:var(--grn)}
+#sync-badge{font-size:10px;color:var(--mut)}
+.screen{display:none}.screen.active{display:block}
+#landing{max-width:680px;margin:0 auto;padding:44px 16px 48px;text-align:center}
+#landing h1{font-size:clamp(28px,8vw,50px);font-weight:800;line-height:1.1;letter-spacing:-1.5px;margin-bottom:14px}
+#landing h1 span{color:var(--gold)}
+#landing p{font-size:14px;color:var(--mut);line-height:1.75;max-width:420px;margin:0 auto 22px}
+.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.stats{display:flex;justify-content:center;gap:28px;flex-wrap:wrap;margin:28px 0}
+.stat-num{font-size:22px;font-weight:800;color:var(--gold)}
+.stat-lbl{font-size:11px;color:var(--mut)}
+.how-card{background:var(--card);border:1px solid rgba(245,166,35,.25);border-radius:14px;padding:20px;text-align:left;max-width:700px;margin:0 auto}
+.how-row{display:flex;align-items:center;gap:10px;padding:8px 11px;border-radius:8px;background:var(--surf);border:1px solid var(--bord);margin-bottom:5px}
+.how-title{font-size:13px;font-weight:600}
+.how-sub{font-size:11px;color:var(--mut)}
+.tag-grn{font-size:10px;padding:2px 7px;border-radius:5px;font-weight:600;background:rgba(39,174,96,.12);color:var(--grn);border:1px solid rgba(39,174,96,.25);flex-shrink:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:12px 20px;border-radius:9px;border:none;cursor:pointer;font-size:13px;font-weight:700;transition:all .2s}
+.btn-primary{background:var(--gold);color:var(--deep);box-shadow:0 3px 14px rgba(245,166,35,.25)}
+.btn-primary:hover{background:var(--amb);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--mut);border:1px solid var(--bord)}
+.btn-ghost:hover{color:var(--text);border-color:var(--mut)}
+.btn-full{width:100%}
+#onboard{max-width:580px;margin:0 auto;padding:18px 14px 44px}
+.steps{display:flex;align-items:center;justify-content:center;margin-bottom:22px}
+.step-node{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;border:2px solid var(--bord);color:var(--mut);background:transparent;transition:all .3s;flex-shrink:0}
+.step-node.active{border-color:var(--gold);color:var(--gold);box-shadow:0 0 10px rgba(245,166,35,.28)}
+.step-node.done{border-color:var(--grn);background:var(--grn);color:var(--deep)}
+.step-line{width:40px;height:2px;background:var(--bord);transition:all .3s}
+.step-line.done{background:var(--grn)}
+.card{background:var(--card);border:1px solid var(--bord);border-radius:14px;padding:20px;margin-bottom:12px}
+.card.hi{border-color:rgba(245,166,35,.3)}
+.card h3{font-size:16px;font-weight:700;margin-bottom:3px}
+.card .sub{font-size:12px;color:var(--mut);margin-bottom:16px}
+label.lbl{font-size:12px;color:var(--mut);display:block;margin-bottom:5px;letter-spacing:.3px}
+input[type=text],input[type=email],input[type=number],input[type=password],select,textarea{width:100%;background:var(--surf);border:1px solid var(--bord);color:var(--text);font-size:14px;padding:10px 13px;border-radius:8px;outline:none;margin-bottom:12px;display:block;transition:border-color .2s;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+select option{background:#131313}
+textarea{resize:vertical;min-height:68px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chip{padding:5px 11px;border-radius:20px;cursor:pointer;font-size:12px;user-select:none;border:1px solid var(--bord);color:var(--mut);background:transparent;transition:all .15s;display:inline-block}
+.chip.on{border-color:rgba(245,166,35,.5);color:var(--gold);background:rgba(245,166,35,.12)}
+.btn-row{display:flex;gap:8px;margin-top:4px}
+.act-log{text-align:left;max-width:360px;margin:0 auto 18px}
+.act-line{font-size:12px;padding:5px 0;border-bottom:1px solid var(--bord)}
+.act-line.ok{color:var(--grn)}.act-line.go{color:var(--gold)}
+.upload-wrap{border:2px dashed rgba(245,166,35,.35);border-radius:10px;padding:16px 12px;text-align:center;background:var(--surf);margin-bottom:10px}
+.upload-wrap h4{font-size:13px;font-weight:700;color:var(--gold);margin-bottom:3px}
+.upload-wrap p{font-size:11px;color:var(--mut);margin-bottom:10px}
+input[type=file]{background:var(--gold);color:var(--deep);border:none;border-radius:7px;padding:10px;font-size:12px;font-weight:700;cursor:pointer;width:100%;margin-bottom:8px}
+input[type=file]::-webkit-file-upload-button{background:transparent;border:none;color:var(--deep);font-weight:700;font-size:12px;cursor:pointer;padding-right:8px}
+.file-tags{display:flex;justify-content:center;gap:4px;flex-wrap:wrap}
+.file-tag{font-size:9px;padding:2px 5px;border-radius:4px;background:var(--bord);color:var(--mut);font-weight:600}
+.flist{display:flex;flex-direction:column;gap:5px;margin-bottom:10px}
+.fitem{display:flex;align-items:center;gap:8px;background:var(--surf);border:1px solid var(--bord);border-radius:8px;padding:8px 10px}
+.fitem-name{font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+.fitem-meta{font-size:10px;color:var(--mut)}
+.fitem-status{font-size:10px;font-weight:600;flex-shrink:0;padding:2px 7px;border-radius:5px}
+.fitem-ok{background:rgba(39,174,96,.12);color:var(--grn);border:1px solid rgba(39,174,96,.25)}
+.fitem-wait{background:rgba(245,166,35,.1);color:var(--gold);border:1px solid rgba(245,166,35,.2)}
+.fitem-rm{width:20px;height:20px;border-radius:4px;background:transparent;border:1px solid var(--bord);color:var(--mut);cursor:pointer;font-size:10px;flex-shrink:0}
+.fitem-rm:hover{border-color:var(--red);color:var(--red)}
+#dashboard{max-width:860px;margin:0 auto;padding:16px 14px 48px}
+.greeting h2{font-size:21px;font-weight:800;margin-bottom:4px}
+.greeting p{color:var(--mut);font-size:13px;margin-bottom:6px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.metric{background:var(--card);border:1px solid var(--bord);border-radius:10px;padding:11px 8px;text-align:center}
+.metric-icon{font-size:15px;margin-bottom:2px}
+.metric-val{font-size:20px;font-weight:800;color:var(--gold)}
+.metric-lbl{font-size:10px;color:var(--mut)}
+.profile-card{background:var(--card);border:1px solid var(--bord);border-radius:12px;padding:14px;margin-bottom:14px}
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:9px}
+.pfield-lbl{font-size:10px;color:var(--mut)}
+.pfield-val{font-size:12px;font-weight:500;word-break:break-all}
+.tag-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:10px;padding:2px 8px;border-radius:5px;font-weight:600;background:rgba(245,166,35,.1);color:var(--gold);border:1px solid rgba(245,166,35,.2)}
+.tabs{display:flex;gap:3px;background:var(--surf);border-radius:10px;padding:3px;margin-bottom:16px}
+.tab{flex:1;padding:8px 4px;border:none;border-radius:7px;cursor:pointer;font-size:12px;font-weight:700;background:transparent;color:var(--mut);transition:all .2s}
+.tab.on{background:var(--card);color:var(--text);box-shadow:0 1px 6px rgba(0,0,0,.4)}
+.tab-pane{display:none}.tab-pane.on{display:block}
+.chat-box{background:var(--card);border:1px solid var(--bord);border-radius:14px;overflow:hidden}
+.chat-head{padding:11px 14px;border-bottom:1px solid var(--bord);background:rgba(245,166,35,.04);display:flex;align-items:center;gap:10px}
+.agent-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#F5A623,#FF6B35);display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:0 0 10px rgba(245,166,35,.28);flex-shrink:0}
+.agent-name{font-size:13px;font-weight:700}
+.agent-status{font-size:10px;display:flex;align-items:center;gap:3px}
+.agent-dot{width:5px;height:5px;border-radius:50%}
+.chat-msgs{height:360px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg{display:flex;gap:6px;animation:up .3s ease both}
+.msg.user{flex-direction:row-reverse}
+.msg-av{width:24px;height:24px;border-radius:50%;flex-shrink:0;align-self:flex-end;display:flex;align-items:center;justify-content:center;font-size:11px}
+.msg-av.a{background:linear-gradient(135deg,#F5A623,#FF6B35)}
+.msg-av.u{background:var(--surf);border:1px solid var(--bord)}
+.bubble{max-width:78%;padding:9px 12px;border-radius:10px;font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word}
+.bubble.agent{background:var(--surf);border:1px solid var(--bord);border-bottom-left-radius:2px}
+.bubble.user{background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.2);border-bottom-right-radius:2px}
+.typing{display:flex;gap:4px;padding:10px 12px;border-radius:10px;background:var(--surf);border:1px solid var(--bord);width:fit-content}
+.typing span{width:5px;height:5px;border-radius:50%;background:var(--mut);animation:pulse 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+.chat-input-row{padding:9px 10px;border-top:1px solid var(--bord);display:flex;gap:5px;align-items:flex-end}
+.chat-attach{font-size:10px;padding:0 8px;height:38px;border-radius:7px;background:var(--surf);border:1px solid var(--bord);color:var(--mut);cursor:pointer;flex-shrink:0}
+#chat-file-input{display:none}
+#chat-textarea{flex:1;background:var(--surf);border:1px solid var(--bord);color:var(--text);font-size:13px;padding:9px 10px;border-radius:7px;outline:none;resize:none;min-height:38px;max-height:90px;line-height:1.5}
+#chat-textarea:focus{border-color:var(--gold)}
+#send-btn{width:38px;height:38px;border-radius:7px;background:var(--gold);border:none;cursor:pointer;font-size:15px;color:var(--deep);flex-shrink:0}
+.pending-files{padding:6px 10px;border-top:1px solid var(--bord);display:flex;flex-wrap:wrap;gap:4px}
+.pf-chip{display:flex;align-items:center;gap:4px;background:var(--surf);border:1px solid var(--bord);border-radius:6px;padding:3px 7px;font-size:11px}
+.tools-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px;margin-bottom:14px}
+.tool-card{background:var(--surf);border:1px solid var(--bord);border-radius:10px;padding:13px;cursor:pointer;transition:all .2s}
+.tool-card:hover,.tool-card.active{border-color:rgba(245,166,35,.4);background:rgba(245,166,35,.05);transform:translateY(-2px)}
+.tool-icon{font-size:20px;margin-bottom:5px}
+.tool-title{font-size:12px;font-weight:700;margin-bottom:2px}
+.tool-desc{font-size:10px;color:var(--mut);line-height:1.4}
+.output-box{background:var(--card);border:1px solid var(--bord);border-radius:11px;padding:16px}
+.output-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.output-title{font-size:13px;font-weight:700}
+#copy-btn{font-size:11px;padding:4px 9px;border-radius:6px;background:rgba(245,166,35,.1);border:1px solid rgba(245,166,35,.3);color:var(--gold);cursor:pointer}
+#output-content{font-size:12px;line-height:1.75;white-space:pre-wrap;color:var(--text)}
+.guide-item{background:var(--surf);border:1px solid var(--bord);border-radius:10px;padding:14px;margin-bottom:8px;display:flex;gap:12px}
+.guide-left{flex-shrink:0;text-align:center;min-width:44px}
+.guide-day{font-size:10px;font-weight:800;color:var(--gold)}
+.guide-title{font-size:13px;font-weight:700;margin-bottom:7px}
+.guide-task{display:flex;gap:5px;font-size:12px;margin-bottom:4px;color:var(--mut)}
+.docs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-top:8px}
+.doc-card{background:var(--surf);border:1px solid var(--bord);border-radius:10px;padding:12px;display:flex;gap:9px}
+.doc-name{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:2px}
+.doc-meta{font-size:10px;color:var(--mut);margin-bottom:6px}
+.doc-rm{font-size:10px;padding:2px 7px;border-radius:5px;cursor:pointer;background:rgba(231,76,60,.1);color:var(--red);border:1px solid rgba(231,76,60,.2)}
+.empty-state{text-align:center;padding:24px;color:var(--mut);font-size:13px;background:var(--surf);border:1px solid var(--bord);border-radius:10px}
+.what-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px}
+.what-item{background:var(--surf);border:1px solid var(--bord);border-radius:8px;padding:10px}
+.what-icon{font-size:16px;margin-bottom:3px}
+.what-title{font-size:12px;font-weight:600;margin-bottom:1px}
+.what-desc{font-size:10px;color:var(--mut)}
+#modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:1000;align-items:center;justify-content:center;padding:14px}
+#modal-overlay.open{display:flex}
+#modal-box{background:var(--card);border:1px solid var(--bord);border-radius:14px;padding:22px;max-width:420px;width:100%;animation:up .3s ease both}
+#modal-box h3{font-size:17px;font-weight:800;margin-bottom:5px}
+#modal-box p{font-size:12px;color:var(--mut);margin-bottom:14px;line-height:1.65}
+.modal-steps{background:var(--surf);border:1px solid var(--bord);border-radius:8px;padding:12px;margin-bottom:12px;font-size:12px;color:var(--mut);line-height:1.9}
+.modal-steps strong{color:var(--text)}.modal-steps span{color:var(--gold)}
+#footer{border-top:1px solid var(--bord);padding:28px 16px 20px}
+.footer-inner{max-width:860px;margin:0 auto}
+.founder-card{background:var(--card);border:1px solid var(--bord);border-radius:14px;padding:20px;margin-bottom:12px;display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+.founder-av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#F5A623,#FF6B35);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 0 14px rgba(245,166,35,.24);flex-shrink:0}
+.founder-name{font-size:16px;font-weight:800;margin-bottom:1px}
+.founder-title{font-size:11px;color:var(--gold);font-weight:600;margin-bottom:8px}
+.founder-bio{font-size:12px;color:var(--mut);line-height:1.7;margin-bottom:10px}
+.contact-links{display:flex;flex-wrap:wrap;gap:6px}
+.contact-link{font-size:11px;padding:5px 10px;border-radius:6px;background:var(--surf);border:1px solid var(--bord);color:var(--text);text-decoration:none}
+.talentora-badge{background:var(--surf);border:1px solid var(--bord);border-radius:10px;padding:12px;text-align:center;min-width:130px;flex-shrink:0}
+.footer-bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-size:10px;color:var(--mut)}
+.footer-bar span{color:var(--gold)}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--card);border:1px solid var(--bord);padding:9px 14px;border-radius:8px;font-size:13px;z-index:9999;box-shadow:0 6px 24px rgba(0,0,0,.6);display:flex;align-items:center;gap:6px;transition:transform .3s;white-space:nowrap}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.err{border-color:var(--red)}
+</style>
+</head>
+<body>
+<div id="header">
+  <div id="logo"><div id="logo-dot" class="pulse"></div>AfriSkill AI</div>
+  <div id="header-right">
+    <span class="badge">BETA</span>
+    <span class="badge" id="name-badge" style="display:none"></span>
+    <span id="sync-badge"></span>
+    <button id="key-btn" onclick="openModal()">&#x1F511; Add API Key</button>
+  </div>
+</div>
+
+<div id="screen-landing" class="screen active">
+  <div id="landing">
+    <div class="eyebrow">&#x1F30D; Pan-African AI Career Agent</div>
+    <h1>Your Career.<br><span>AI-Powered.</span><br>Fully Real.</h1>
+    <p>Upload your CV, get honest feedback, generate cover letters, and find real opportunities in Africa. No fake promises.</p>
+    <button class="btn btn-primary" onclick="showScreen('screen-onboard')">Start Your Journey &rarr;</button>
+    <div class="stats">
+      <div><div class="stat-num">54</div><div class="stat-lbl">Countries</div></div>
+      <div><div class="stat-num">10.9M</div><div class="stat-lbl">Youth p.a.</div></div>
+      <div><div class="stat-num">AI</div><div class="stat-lbl">Agent</div></div>
+      <div><div class="stat-num">Free</div><div class="stat-lbl">Always</div></div>
+    </div>
+    <div class="how-card">
+      <div style="font-size:15px;font-weight:700;margin-bottom:3px">&#x1F916; What the agent actually does</div>
+      <div style="font-size:12px;color:var(--mut);margin-bottom:14px">Honest. No fake emails. No made-up applications.</div>
+      <div class="how-row"><span style="font-size:17px">&#x1F464;</span><div><div class="how-title">Profiles you</div><div class="how-sub">Captures skills, contact details and goals</div></div><span class="tag-grn">Real</span></div>
+      <div class="how-row"><span style="font-size:17px">&#x1F4C4;</span><div><div class="how-title">Reads your CV</div><div class="how-sub">Analyses uploaded documents honestly</div></div><span class="tag-grn">Real</span></div>
+      <div class="how-row"><span style="font-size:17px">&#x270D;</span><div><div class="how-title">Writes cover letters</div><div class="how-sub">Drafts tailored letters you send yourself</div></div><span class="tag-grn">Real</span></div>
+      <div class="how-row"><span style="font-size:17px">&#x1F50D;</span><div><div class="how-title">Finds opportunities</div><div class="how-sub">Real job boards and companies in your country</div></div><span class="tag-grn">Real</span></div>
+      <div class="how-row"><span style="font-size:17px">&#x1F4BC;</span><div><div class="how-title">LinkedIn helper</div><div class="how-sub">Writes your profile and recruiter messages</div></div><span class="tag-grn">Real</span></div>
+      <div class="how-row"><span style="font-size:17px">&#x1F3A4;</span><div><div class="how-title">Interview prep</div><div class="how-sub">Top questions and STAR answers for your role</div></div><span class="tag-grn">Real</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="screen-onboard" class="screen">
+  <div id="onboard">
+    <div class="steps">
+      <div class="step-node active" id="sn1">1</div><div class="step-line" id="sl1"></div>
+      <div class="step-node" id="sn2">2</div><div class="step-line" id="sl2"></div>
+      <div class="step-node" id="sn3">3</div><div class="step-line" id="sl3"></div>
+      <div class="step-node" id="sn4">4</div>
+    </div>
+    <div id="step1" class="card up">
+      <h3>&#x1F44B; Let's meet you</h3>
+      <div class="sub">Your contact details will appear in every application the agent helps you prepare.</div>
+      <div class="grid2">
+        <div><label class="lbl">First Name</label><input type="text" id="fname" placeholder="Amara"/></div>
+        <div><label class="lbl">Last Name</label><input type="text" id="lname" placeholder="Osei"/></div>
+      </div>
+      <div class="grid2">
+        <div><label class="lbl">Country</label>
+          <select id="country"><option value="">Select...</option><option>Kenya</option><option>Nigeria</option><option>Ghana</option><option>Ethiopia</option><option>South Africa</option><option>Uganda</option><option>Tanzania</option><option>Rwanda</option><option>Senegal</option><option>Ivory Coast</option><option>Zimbabwe</option><option>Cameroon</option><option>Zambia</option><option>Other African Country</option></select>
+        </div>
+        <div><label class="lbl">Age</label><input type="number" id="age" placeholder="22" min="15" max="45"/></div>
+      </div>
+      <label class="lbl">Email (used in applications)</label><input type="email" id="email" placeholder="your@email.com"/>
+      <label class="lbl">Phone (WhatsApp preferred)</label><input type="text" id="phone" placeholder="+254 7XX XXX XXX"/>
+      <label class="lbl">Preferred Language</label>
+      <select id="lang"><option>English</option><option>Swahili</option><option>French</option><option>Hausa</option><option>Amharic</option><option>Zulu</option><option>Pidgin</option></select>
+      <button class="btn btn-primary btn-full" onclick="nextStep(1)">Continue &rarr;</button>
+    </div>
+    <div id="step2" class="card up" style="display:none">
+      <h3>&#x26A1; Skills &amp; Ambition</h3>
+      <div class="sub">Select your current skills honestly. The agent will identify gaps.</div>
+      <label class="lbl">Your current skills</label>
+      <div class="chips" id="skills-chips"></div>
+      <label class="lbl">Your dream role</label><input type="text" id="dream" placeholder="e.g. Data Analyst, Project Manager..."/>
+      <label class="lbl">Education Level</label>
+      <select id="edu"><option>Currently in University/College</option><option>Completed University/College</option><option>Secondary School (KCSE / O-Levels)</option><option>Vocational Training</option><option>Self-taught / No formal</option></select>
+      <div class="btn-row"><button class="btn btn-ghost" onclick="prevStep(2)">&#x2190; Back</button><button class="btn btn-primary" style="flex:1" onclick="nextStep(2)">Continue &rarr;</button></div>
+    </div>
+    <div id="step3" class="card up" style="display:none">
+      <h3>&#x1F3AF; Goals &amp; Documents</h3>
+      <div class="sub">What are you hunting for? Upload your CV to supercharge the agent.</div>
+      <label class="lbl">What are you looking for?</label>
+      <div class="chips" id="goals-chips"></div>
+      <label class="lbl">Anything else? (optional)</label>
+      <textarea id="extra" placeholder="Available part-time, willing to relocate..."></textarea>
+      <label class="lbl">Monthly income target</label>
+      <select id="income"><option>Any / Just get started</option><option>$100-$300</option><option>$300-$600</option><option>$600-$1,200</option><option>$1,200+</option></select>
+      <label class="lbl" style="margin-top:4px">Upload CV &amp; Documents <span style="color:var(--mut);font-weight:400">(recommended)</span></label>
+      <div class="upload-wrap">
+        <h4>&#x1F4C2; Select your files</h4>
+        <p>CV, Certificates, Any documents. Max 10MB each</p>
+        <input type="file" id="onboard-file-input" multiple accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png" onchange="handleFiles(this.files,'onboard')"/>
+        <div class="file-tags"><span class="file-tag">PDF</span><span class="file-tag">DOCX</span><span class="file-tag">TXT</span><span class="file-tag">JPG</span></div>
+      </div>
+      <div class="flist" id="onboard-flist"></div>
+      <div class="btn-row"><button class="btn btn-ghost" onclick="prevStep(3)">&#x2190; Back</button><button class="btn btn-primary" style="flex:1" onclick="nextStep(3)">Activate Agent &rarr;</button></div>
+    </div>
+    <div id="step4" class="card hi up" style="display:none;text-align:center;padding:32px 20px">
+      <div style="font-size:44px;margin-bottom:10px" id="act-icon">&#x2699;&#xFE0F;</div>
+      <div style="font-size:19px;font-weight:800;margin-bottom:6px" id="act-title">Setting up your agent...</div>
+      <div style="font-size:13px;color:var(--mut);margin-bottom:18px" id="act-sub">Building your profile...</div>
+      <div class="act-log" id="act-log"></div>
+      <button class="btn btn-primary" id="dash-btn" style="display:none" onclick="showScreen('screen-dashboard');initDashboard()">Open Dashboard &rarr;</button>
+    </div>
+  </div>
+</div>
+
+<div id="screen-dashboard" class="screen">
+  <div id="dashboard">
+    <div class="greeting">
+      <h2>Welcome, <span style="color:var(--gold)" id="dash-name">Friend</span> &#x1F44B;</h2>
+      <p id="dash-sub">Tap Add API Key above to activate the AI.</p>
+      <button onclick="confirmReset()" style="font-size:10px;padding:3px 9px;border-radius:20px;border:1px solid var(--bord);background:transparent;color:var(--mut);cursor:pointer;margin-bottom:10px">&#x21BA; Start Over</button>
+    </div>
+    <div class="metrics">
+      <div class="metric"><div class="metric-icon">&#x1F4C4;</div><div class="metric-val" id="m-docs">0</div><div class="metric-lbl">Docs</div></div>
+      <div class="metric"><div class="metric-icon">&#x1F3AF;</div><div class="metric-val" id="m-goals">0</div><div class="metric-lbl">Goals</div></div>
+      <div class="metric"><div class="metric-icon">&#x26A1;</div><div class="metric-val" id="m-skills">0</div><div class="metric-lbl">Skills</div></div>
+    </div>
+    <div class="profile-card" id="profile-card"></div>
+    <div class="tabs">
+      <button class="tab on" onclick="switchTab('t-agent',this)">&#x1F916; AI</button>
+      <button class="tab" onclick="switchTab('t-docs',this)">&#x1F4C1; Docs</button>
+      <button class="tab" onclick="switchTab('t-tools',this)">&#x1F6E0; Tools</button>
+      <button class="tab" onclick="switchTab('t-guide',this)">&#x1F4CB; Guide</button>
+    </div>
+    <div id="t-agent" class="tab-pane on">
+      <div class="chat-box">
+        <div class="chat-head">
+          <div class="agent-av">&#x1F916;</div>
+          <div style="flex:1"><div class="agent-name">AfriSkill Agent</div><div class="agent-status" id="agent-status"><div class="agent-dot" style="background:var(--ora)"></div><span>Needs API key</span></div></div>
+          <span style="font-size:10px;color:var(--mut)">Honest. No fakes</span>
+        </div>
+        <div class="chat-msgs" id="chat-msgs"></div>
+        <div class="pending-files" id="pending-files" style="display:none"></div>
+        <div class="chat-input-row">
+          <label for="chat-file-input" class="chat-attach">&#x1F4CE; Attach</label>
+          <input type="file" id="chat-file-input" multiple accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png" onchange="attachChatFiles(this.files)"/>
+          <textarea id="chat-textarea" placeholder="Ask anything..." rows="1" onkeydown="chatKeyDown(event)" oninput="autoResize(this)"></textarea>
+          <button id="send-btn" onclick="sendChat()">&#x27A4;</button>
+        </div>
+      </div>
+    </div>
+    <div id="t-docs" class="tab-pane">
+      <div style="font-size:15px;font-weight:700;margin-bottom:12px">My Documents</div>
+      <div class="upload-wrap">
+        <h4>&#x1F4C2; Select your files</h4>
+        <p>CV, Certificates, Documents. Max 10MB each</p>
+        <input type="file" id="dash-file-input" multiple accept=".pdf,.doc,.docx,.txt,.jpg,.jpeg,.png" onchange="handleFiles(this.files,'dash')"/>
+        <div class="file-tags"><span class="file-tag">PDF</span><span class="file-tag">DOCX</span><span class="file-tag">TXT</span><span class="file-tag">JPG</span></div>
+      </div>
+      <div id="docs-empty" class="empty-state">&#x1F4C2; No documents yet. Select files above.</div>
+      <div class="docs-grid" id="docs-grid" style="display:none"></div>
+      <div style="background:var(--card);border:1px solid var(--bord);border-radius:11px;padding:16px;margin-top:12px">
+        <div style="font-size:13px;font-weight:700;margin-bottom:10px">&#x1F916; What the agent does with your files</div>
+        <div class="what-grid">
+          <div class="what-item"><div class="what-icon">&#x1F4CB;</div><div class="what-title">CV Analysis</div><div class="what-desc">Extracts skills and experience</div></div>
+          <div class="what-item"><div class="what-icon">&#x1F3AF;</div><div class="what-title">Better Matching</div><div class="what-desc">More accurate job matches</div></div>
+          <div class="what-item"><div class="what-icon">&#x270D;</div><div class="what-title">Cover Letters</div><div class="what-desc">Drafts from your CV</div></div>
+          <div class="what-item"><div class="what-icon">&#x1F4DC;</div><div class="what-title">Cert Boost</div><div class="what-desc">Strengthens your profile</div></div>
+        </div>
+      </div>
+    </div>
+    <div id="t-tools" class="tab-pane">
+      <div style="font-size:15px;font-weight:700;margin-bottom:5px">Career Tools</div>
+      <div style="font-size:12px;color:var(--mut);margin-bottom:12px" id="tools-sub">Add your API key to activate these tools.</div>
+      <div class="tools-grid">
+        <div class="tool-card" onclick="runTool('coverletter',this)"><div class="tool-icon">&#x270D;&#xFE0F;</div><div class="tool-title">Cover Letter</div><div class="tool-desc">Tailored using your CV and profile</div></div>
+        <div class="tool-card" onclick="runTool('cvreview',this)"><div class="tool-icon">&#x1F4CB;</div><div class="tool-title">CV Review</div><div class="tool-desc">Honest feedback and improvements</div></div>
+        <div class="tool-card" onclick="runTool('jobsearch',this)"><div class="tool-icon">&#x1F50D;</div><div class="tool-title">Job Search</div><div class="tool-desc">Real companies and 7-day plan</div></div>
+        <div class="tool-card" onclick="runTool('linkedin',this)"><div class="tool-icon">&#x1F4BC;</div><div class="tool-title">LinkedIn</div><div class="tool-desc">Headline, About and messages</div></div>
+        <div class="tool-card" onclick="runTool('interview',this)"><div class="tool-icon">&#x1F3A4;</div><div class="tool-title">Interview Prep</div><div class="tool-desc">Questions, answers and salary</div></div>
+      </div>
+      <div class="output-box" id="output-box" style="display:none">
+        <div class="output-head"><div class="output-title" id="output-title"></div><button id="copy-btn" onclick="copyOutput()">&#x1F4CB; Copy</button></div>
+        <div id="output-content"></div>
+      </div>
+    </div>
+    <div id="t-guide" class="tab-pane">
+      <div style="font-size:15px;font-weight:700;margin-bottom:5px">Your Action Guide</div>
+      <div style="font-size:12px;color:var(--mut);margin-bottom:14px">One step per day. This is how you win.</div>
+      <div id="guide-items"></div>
+    </div>
+  </div>
+</div>
+
+<div id="footer">
+  <div class="footer-inner">
+    <div class="founder-card">
+      <div class="founder-av">&#x1F468;&#x1F3FE;&#x200D;&#x1F4BB;</div>
+      <div style="flex:1;min-width:160px">
+        <div class="founder-name">Katsinye Jefwa Austine</div>
+        <div class="founder-title">Founder &amp; CEO - Talentora Digital Hub | Creator of AfriSkill AI</div>
+        <div class="founder-bio">BSc. Project Planning &amp; Management, University of Eldoret (Reg. PPL/001/23). ICT Authority certified: Data Analytics &amp; Cybersecurity. Kenya Red Cross, KCB 2Jiajiri Scholar, UNESCO Biosphere Reserves awardee.</div>
+        <div class="tag-row" style="margin-bottom:10px">
+          <span class="tag">Data Analytics</span><span class="tag">Cybersecurity</span><span class="tag">No-Code Dev</span><span class="tag">Project Management</span><span class="tag">Community Building</span>
+        </div>
+        <div class="contact-links">
+          <a class="contact-link" href="mailto:austinejefwa09@gmail.com">&#x2709;&#xFE0F; austinejefwa09 at gmail.com</a>
+          <a class="contact-link" href="tel:+254748595539">&#x1F4DE; +254 748 595 539</a>
+          <a class="contact-link" href="#">&#x1F310; Talentora Digital Hub</a>
+        </div>
+      </div>
+      <div class="talentora-badge">
+        <div style="font-size:24px;margin-bottom:4px">&#x1F680;</div>
+        <div style="font-size:11px;font-weight:800;margin-bottom:2px">Talentora Digital Hub</div>
+        <div style="font-size:10px;color:var(--mut);line-height:1.5;margin-bottom:6px">Connecting students with employers and mentors</div>
+        <div style="font-size:10px;color:var(--gold);font-weight:600">ELDORET, KENYA</div>
+      </div>
+    </div>
+    <div class="footer-bar">
+      <span>2026 <span>AfriSkill AI</span> Built by <span>Katsinye Jefwa Austine</span></span>
+      <span>A <span>Talentora Digital Hub</span> Innovation - MVP v1.0</span>
+    </div>
+  </div>
+</div>
+
+<div id="modal-overlay" onclick="closeModalOutside(event)">
+  <div id="modal-box">
+    <h3>&#x1F511; Add Anthropic API Key</h3>
+    <p>Activates live AI Agent and Career Tools. Stays in your browser only.</p>
+    <div class="modal-steps">
+      <strong>How to get a free key (5 min):</strong><br>
+      1. Open <span>console.anthropic.com</span><br>
+      2. Sign up or log in (free)<br>
+      3. Click API Keys then Create Key<br>
+      4. Copy the key - starts with <span>sk-ant-</span><br>
+      5. Paste below and tap Save
+    </div>
+    <label class="lbl">Your API Key</label>
+    <input type="password" id="api-key-input" placeholder="sk-ant-api03-..."/>
+    <div class="btn-row"><button class="btn btn-ghost" onclick="closeModal()">Cancel</button><button class="btn btn-primary" style="flex:1" onclick="saveKey()">Save &amp; Activate &rarr;</button></div>
+  </div>
+</div>
+
+<div id="toast"><span id="toast-icon">&#x2705;</span> <span id="toast-msg">Done!</span></div>
+
+<script>
+var BACKEND_URL = "https://script.google.com/macros/s/AKfycby1fsMBjKdwgQA24JZmhYawWeZM356sK0Io2Echng-dc--5k6mTTv94XWLvXYLKM1n0/exec";
+
+var S = {
+  profile:{fname:'',lname:'',country:'',age:'',lang:'English',skills:[],dream:'',edu:'Currently in University/College',goals:[],extra:'',income:'Any / Just get started',email:'',phone:''},
+  docs:[],apiKey:'',chatHistory:[],pendingFiles:[],currentStep:1,
+  screen:'landing',onboardComplete:false,userId:'',token:'',syncStatus:'local'
+};
+
+var SKILLS=["Data Entry","Microsoft Excel","Social Media","Customer Service","Graphic Design","Web Dev (HTML/CSS)","Python","Project Management","Writing / Content","Sales & Marketing","Financial Analysis","Teaching / Tutoring","Photography / Video","Agriculture / Farming","Healthcare / First Aid","Public Speaking","Research","Accounting"];
+var GOALS=["Full-time Job","Internship / Attachment","Freelance Gigs","Mentorship","Free Courses / Skills","Volunteer Work","Scholarship","Co-founder / Partner"];
+
+function saveState(){
+  try{
+    localStorage.setItem('afriskill_v1',JSON.stringify({
+      profile:S.profile,docs:S.docs,apiKey:S.apiKey,
+      chatHistory:S.chatHistory.slice(-20),screen:S.screen,
+      onboardComplete:S.onboardComplete,userId:S.userId,token:S.token
+    }));
+  }catch(e){}
+}
+
+function loadState(){
+  try{
+    var r=localStorage.getItem('afriskill_v1');
+    if(!r) return false;
+    var d=JSON.parse(r);
+    if(d.profile) S.profile=Object.assign(S.profile,d.profile);
+    if(d.docs) S.docs=d.docs;
+    if(d.apiKey) S.apiKey=d.apiKey;
+    if(d.chatHistory) S.chatHistory=d.chatHistory;
+    if(d.screen) S.screen=d.screen;
+    if(d.onboardComplete) S.onboardComplete=d.onboardComplete;
+    if(d.userId) S.userId=d.userId;
+    if(d.token) S.token=d.token;
+    return true;
+  }catch(e){return false;}
+}
+
+function clearState(){localStorage.removeItem('afriskill_v1');location.reload();}
+function confirmReset(){if(confirm('Start over? This clears all saved data.'))clearState();}
+
+function restoreFormFields(){
+  var p=S.profile;
+  var m={fname:'fname',lname:'lname',age:'age',email:'email',phone:'phone',dream:'dream',extra:'extra'};
+  Object.keys(m).forEach(function(k){var el=document.getElementById(m[k]);if(el&&p[k])el.value=p[k];});
+  var s={country:'country',lang:'lang',edu:'edu',income:'income'};
+  Object.keys(s).forEach(function(k){var el=document.getElementById(s[k]);if(el&&p[k])el.value=p[k];});
+}
+
+function restoreChips(){
+  document.querySelectorAll('#skills-chips .chip').forEach(function(c){c.classList.toggle('on',S.profile.skills.includes(c.textContent));});
+  document.querySelectorAll('#goals-chips .chip').forEach(function(c){c.classList.toggle('on',S.profile.goals.includes(c.textContent));});
+}
+
+function setSyncStatus(st){
+  S.syncStatus=st;
+  var el=document.getElementById('sync-badge');
+  if(!el)return;
+  var labels={local:'Local only',synced:'Synced',syncing:'Syncing...',error:'Sync failed'};
+  var colors={local:'var(--mut)',synced:'var(--grn)',syncing:'var(--gold)',error:'var(--red)'};
+  el.textContent=(st==='synced'?'☁️ ':st==='syncing'?'⏳ ':st==='error'?'⚠️ ':'💾 ')+(labels[st]||st);
+  el.style.color=colors[st]||'var(--mut)';
+}
+
+async function backendPost(payload){
+  if(!BACKEND_URL)return{success:false,error:'No backend'};
+  if(S.userId&&S.token){payload.userId=payload.userId||S.userId;payload.token=S.token;}
+  try{
+    var res=await fetch(BACKEND_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(payload)});
+    var text=await res.text();
+    try{return JSON.parse(text);}catch(e){return{success:false,error:'Bad response'};}
+  }catch(e){
+    return backendFallback(payload);
+  }
+}
+
+function backendFallback(payload){
+  return new Promise(function(resolve){
+    var cb='_cb'+Date.now();
+    var url=BACKEND_URL+'?callback='+cb+'&data='+encodeURIComponent(JSON.stringify(payload));
+    window[cb]=function(d){delete window[cb];if(sc.parentNode)sc.parentNode.removeChild(sc);resolve(d);};
+    var sc=document.createElement('script');
+    sc.src=url;
+    sc.onerror=function(){delete window[cb];resolve({success:false,error:'Network error'});};
+    document.head.appendChild(sc);
+    setTimeout(function(){if(window[cb]){delete window[cb];resolve({success:false,error:'Timeout'});}},8000);
+  });
+}
+
+async function registerOrLogin(){
+  var email=(S.profile.email||'').trim();
+  if(!email)return null;
+  setSyncStatus('syncing');
+  var lr=await backendPost({action:'login',email:email});
+  if(lr.success){
+    S.userId=lr.userId;S.token=lr.token;
+    if(lr.profile)S.profile=Object.assign(S.profile,lr.profile);
+    if(lr.onboardComplete)S.onboardComplete=true;
+    saveState();setSyncStatus('synced');return lr;
+  }
+  var rr=await backendPost({action:'register',email:email,phone:S.profile.phone,fname:S.profile.fname,lname:S.profile.lname,country:S.profile.country,profile:S.profile,onboardComplete:S.onboardComplete});
+  if(rr.success){S.userId=rr.userId;S.token=rr.token;saveState();setSyncStatus('synced');}
+  else setSyncStatus('error');
+  return rr;
+}
+
+async function syncToCloud(){
+  if(!S.userId||!BACKEND_URL){setSyncStatus('local');return;}
+  setSyncStatus('syncing');
+  try{
+    await backendPost({action:'save_profile',profile:S.profile,onboardComplete:S.onboardComplete});
+    await backendPost({action:'save_docs',docs:S.docs});
+    await backendPost({action:'save_chat',chatHistory:S.chatHistory});
+    setSyncStatus('synced');
+  }catch(e){setSyncStatus('error');}
+}
+
+window.onload=function(){
+  buildChips('skills-chips',SKILLS,'skills');
+  buildChips('goals-chips',GOALS,'goals');
+  buildGuide();
+  var dot=document.getElementById('logo-dot');
+  setInterval(function(){dot.style.opacity=dot.style.opacity==='0.4'?'1':'0.4';},1000);
+  var had=loadState();
+  if(had&&S.onboardComplete){
+    restoreFormFields();restoreChips();
+    showScreen('screen-dashboard');initDashboard();
+    if(S.apiKey){var b=document.getElementById('key-btn');b.textContent='AI Live';b.className='live';}
+    if(S.profile.fname){var nb=document.getElementById('name-badge');if(nb){nb.textContent=S.profile.fname;nb.style.display='inline-block';}}
+    if(BACKEND_URL&&S.profile.email){
+      setSyncStatus('syncing');
+      registerOrLogin().then(function(r){
+        if(r&&r.success)setSyncStatus('synced');
+        else setSyncStatus('local');
+        updateMetrics();renderProfileCard();renderDocs();
+      });
+    }else{setSyncStatus('local');}
+    toast('Welcome back, '+S.profile.fname+'! Progress restored.');
+  }else if(had&&S.profile.fname){
+    restoreFormFields();restoreChips();setSyncStatus('local');
+  }
+};
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active');});
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function buildChips(containerId,items,key){
+  var c=document.getElementById(containerId);c.innerHTML='';
+  items.forEach(function(item){
+    var span=document.createElement('span');span.className='chip';span.textContent=item;
+    span.onclick=function(){var a=S.profile[key];var i=a.indexOf(item);if(i>=0)a.splice(i,1);else a.push(item);span.classList.toggle('on',a.includes(item));};
+    c.appendChild(span);
+  });
+}
+
+function nextStep(from){
+  if(from===1){
+    var fn=document.getElementById('fname').value.trim();var ln=document.getElementById('lname').value.trim();
+    var co=document.getElementById('country').value;var em=document.getElementById('email').value.trim();var ph=document.getElementById('phone').value.trim();
+    if(!fn||!ln)return toast('Enter your first and last name',true);
+    if(!co)return toast('Select your country',true);
+    if(!em||!em.includes('@'))return toast('Enter a valid email address',true);
+    if(!ph)return toast('Enter your phone number',true);
+    S.profile.fname=fn;S.profile.lname=ln;S.profile.country=co;S.profile.age=document.getElementById('age').value;
+    S.profile.email=em;S.profile.phone=ph;S.profile.lang=document.getElementById('lang').value;
+    saveState();goStep(2);
+  }else if(from===2){
+    if(!S.profile.skills.length)return toast('Select at least one skill',true);
+    var dr=document.getElementById('dream').value.trim();if(!dr)return toast('Enter your dream role',true);
+    S.profile.dream=dr;S.profile.edu=document.getElementById('edu').value;saveState();goStep(3);
+  }else if(from===3){
+    if(!S.profile.goals.length)return toast('Select at least one goal',true);
+    S.profile.extra=document.getElementById('extra').value;S.profile.income=document.getElementById('income').value;
+    saveState();goStep(4);runActivation();
+  }
+}
+
+function prevStep(from){goStep(from-1);}
+
+function goStep(n){
+  for(var i=1;i<=4;i++){
+    var el=document.getElementById('step'+i);if(el)el.style.display=i===n?'block':'none';
+    var node=document.getElementById('sn'+i);
+    if(node){node.className='step-node'+(i<n?' done':i===n?' active':'');node.textContent=i<n?'✓':String(i);}
+    var line=document.getElementById('sl'+i);if(line)line.className='step-line'+(i<n?' done':'');
+  }
+  S.currentStep=n;
+}
+
+async function runActivation(){
+  var log=document.getElementById('act-log');var p=S.profile;
+  var steps=['Profile: '+p.fname+' '+p.lname,'Contact: '+p.email+' - '+p.phone,'Skills: '+p.skills.slice(0,3).join(', ')+(p.skills.length>3?' +more':''),'Target: '+p.dream,'Goals: '+p.goals.slice(0,2).join(', '),S.docs.length+' document(s) attached','Agent ready - add API key to go fully live'];
+  for(var i=0;i<steps.length;i++){
+    await sleep(550);
+    var d=document.createElement('div');d.className='act-line '+(steps[i].startsWith('Agent')?'go':'ok');
+    d.textContent=(steps[i].startsWith('Agent')?'&#x1F680; ':'\u2705 ')+steps[i];
+    log.appendChild(d);
+  }
+  document.getElementById('act-icon').textContent='&#x1F680;';
+  document.getElementById('act-title').textContent='Agent Ready!';
+  document.getElementById('act-sub').textContent='Your AfriSkill AI agent is configured.';
+  document.getElementById('dash-btn').style.display='inline-flex';
+}
+
+function fmtSz(b){return b<1024?b+'B':b<1048576?(b/1024).toFixed(1)+'KB':(b/1048576).toFixed(1)+'MB';}
+function fIco(t,n){return t.includes('pdf')?'📕':t.includes('image')?'🖼️':((n||'').match(/\.docx?$/))?'📘':t.includes('text')?'📄':'📎';}
+function fTyp(t,n){return t.includes('pdf')?'PDF':t.includes('image')?'Image':((n||'').match(/\.docx?$/))?'Word Doc':t.includes('text')?'Text':'Document';}
+
+async function handleFiles(fileList,context){
+  for(var i=0;i<fileList.length;i++){
+    var file=fileList[i];
+    if(file.size>10*1024*1024){toast(file.name+' over 10MB',true);continue;}
+    var id='f_'+Date.now()+'_'+Math.random().toString(36).slice(2,5);
+    var obj={id:id,name:file.name,size:file.size,type:file.type,content:'',ready:false,context:context};
+    S.docs.push(obj);renderDocs();
+    try{
+      if(file.type.includes('image'))obj.content='[Image: '+file.name+']';
+      else obj.content=(await readAsText(file)).slice(0,8000);
+      obj.ready=true;
+    }catch(e){obj.content='[Could not read: '+file.name+']';obj.ready=true;}
+    S.docs=S.docs.map(function(x){return x.id===id?obj:x;});
+    renderDocs();toast(file.name+' uploaded');
+  }
+  updateMetrics();saveState();
+  if(S.userId&&BACKEND_URL)syncToCloud();
+}
+
+function readAsText(file){return new Promise(function(r,j){var fr=new FileReader();fr.onload=function(e){r(e.target.result);};fr.onerror=j;fr.readAsText(file);});}
+
+function removeDoc(id){S.docs=S.docs.filter(function(d){return d.id!==id;});renderDocs();updateMetrics();saveState();if(S.userId&&BACKEND_URL)syncToCloud();toast('File removed');}
+
+function renderDocs(){
+  var grid=document.getElementById('docs-grid');var empty=document.getElementById('docs-empty');if(!grid)return;
+  if(!S.docs.length){grid.style.display='none';empty.style.display='block';return;}
+  grid.style.display='grid';empty.style.display='none';grid.innerHTML='';
+  S.docs.forEach(function(f){
+    var d=document.createElement('div');d.className='doc-card';
+    d.innerHTML='<div style="font-size:22px;flex-shrink:0">'+fIco(f.type,f.name)+'</div><div style="flex:1;min-width:0"><div class="doc-name">'+f.name+'</div><div class="doc-meta">'+fTyp(f.type,f.name)+' - '+fmtSz(f.size)+'</div><div style="display:flex;gap:4px"><span class="tag-grn">'+(f.ready?'Ready':'Reading')+'</span><span class="doc-rm" onclick="removeDoc(\''+f.id+'\')">Remove</span></div></div>';
+    grid.appendChild(d);
+  });
+}
+
+function initDashboard(){
+  S.onboardComplete=true;S.screen='dashboard';saveState();
+  var p=S.profile;
+  document.getElementById('dash-name').textContent=p.fname||'Friend';
+  document.getElementById('dash-sub').textContent=S.apiKey?'AI is live and ready.':'Tap Add API Key above to activate the AI.';
+  updateMetrics();renderProfileCard();renderDocs();
+  if(document.getElementById('name-badge')){document.getElementById('name-badge').textContent=p.fname;document.getElementById('name-badge').style.display=p.fname?'inline-block':'none';}
+  var cm=document.getElementById('chat-msgs');
+  if(S.chatHistory.length>0){cm.innerHTML='';S.chatHistory.forEach(function(m){addChatMsg(m.role==='assistant'?'agent':'user',m.content);});}
+  else addChatMsg('agent','Hey '+p.fname+'! I am your AfriSkill AI Agent.\n\nYour profile:\nEmail: '+(p.email||'not set')+'\nPhone: '+(p.phone||'not set')+'\nTarget: '+(p.dream||'not set')+'\nCountry: '+p.country+'\nDocuments: '+S.docs.length+'\n\n'+(S.apiKey?'I am fully live. Ask me anything.':'Add an API key at the top to activate me. Free at console.anthropic.com'));
+  if(BACKEND_URL&&p.email){
+    setSyncStatus('syncing');
+    registerOrLogin().then(function(r){
+      if(r&&r.success){setSyncStatus('synced');syncToCloud();}
+      else setSyncStatus('local');
+    });
+  }else setSyncStatus('local');
+}
+
+function updateMetrics(){
+  var dm=document.getElementById('m-docs');if(dm)dm.textContent=S.docs.length;
+  var gm=document.getElementById('m-goals');if(gm)gm.textContent=S.profile.goals.length;
+  var sm=document.getElementById('m-skills');if(sm)sm.textContent=S.profile.skills.length;
+}
+
+function renderProfileCard(){
+  var p=S.profile;var el=document.getElementById('profile-card');if(!el)return;
+  el.innerHTML='<div style="font-size:11px;color:var(--mut);letter-spacing:.5px;margin-bottom:9px;text-transform:uppercase;font-weight:600">Your Profile</div><div class="profile-grid"><div><div class="pfield-lbl">Name</div><div class="pfield-val">'+p.fname+' '+p.lname+'</div></div><div><div class="pfield-lbl">Country</div><div class="pfield-val">'+(p.country||'-')+'</div></div><div><div class="pfield-lbl">Email</div><div class="pfield-val">'+(p.email||'-')+'</div></div><div><div class="pfield-lbl">Phone</div><div class="pfield-val">'+(p.phone||'-')+'</div></div><div><div class="pfield-lbl">Target</div><div class="pfield-val">'+(p.dream||'-')+'</div></div><div><div class="pfield-lbl">Education</div><div class="pfield-val">'+(p.edu?p.edu.split(' ')[0]:'-')+'</div></div></div>'+(p.goals.length?'<div style="margin-bottom:7px"><div style="font-size:10px;color:var(--mut);margin-bottom:4px">Goals</div><div class="tag-row">'+p.goals.map(function(g){return'<span class="tag">'+g+'</span>';}).join('')+'</div></div>':'')+(p.skills.length?'<div><div style="font-size:10px;color:var(--mut);margin-bottom:4px">Skills</div><div class="tag-row">'+p.skills.map(function(s){return'<span class="tag">'+s+'</span>';}).join('')+'</div></div>':'');
+}
+
+function switchTab(id,btn){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('on');});
+  document.querySelectorAll('.tab-pane').forEach(function(p){p.classList.remove('on');});
+  btn.classList.add('on');document.getElementById(id).classList.add('on');
+}
+
+function addChatMsg(role,text){
+  var container=document.getElementById('chat-msgs');
+  var wrap=document.createElement('div');wrap.className='msg '+(role==='user'?'user':'')+' up';
+  var av=document.createElement('div');av.className='msg-av '+(role==='agent'?'a':'u');av.textContent=role==='agent'?'🤖':'👤';
+  var bub=document.createElement('div');bub.className='bubble '+role;bub.textContent=text;
+  if(role==='agent'){wrap.appendChild(av);wrap.appendChild(bub);}else{wrap.appendChild(bub);wrap.appendChild(av);}
+  container.appendChild(wrap);container.scrollTop=container.scrollHeight;
+  S.chatHistory.push({role:role==='agent'?'assistant':'user',content:text});saveState();
+}
+
+function showTyping(){
+  var c=document.getElementById('chat-msgs');var t=document.createElement('div');t.className='msg up';t.id='typing';
+  var av=document.createElement('div');av.className='msg-av a';av.textContent='🤖';
+  var ty=document.createElement('div');ty.className='typing';ty.innerHTML='<span></span><span></span><span></span>';
+  t.appendChild(av);t.appendChild(ty);c.appendChild(t);c.scrollTop=c.scrollHeight;
+}
+function removeTyping(){var t=document.getElementById('typing');if(t)t.remove();}
+function chatKeyDown(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}}
+function autoResize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,90)+'px';}
+
+async function attachChatFiles(fileList){
+  for(var i=0;i<fileList.length;i++){
+    var file=fileList[i];
+    if(file.size>10*1024*1024){toast(file.name+' over 10MB',true);continue;}
+    var id='cf_'+Date.now();var obj={id:id,name:file.name,size:file.size,type:file.type,content:'',ready:false};
+    S.pendingFiles.push(obj);renderPending();
+    try{obj.content=file.type.includes('image')?'[Image: '+file.name+']':(await readAsText(file)).slice(0,5000);obj.ready=true;}
+    catch(e){obj.content='[Could not read: '+file.name+']';obj.ready=true;}
+    S.pendingFiles=S.pendingFiles.map(function(x){return x.id===id?obj:x;});renderPending();
+  }
+}
+
+function renderPending(){
+  var c=document.getElementById('pending-files');if(!S.pendingFiles.length){c.style.display='none';return;}
+  c.style.display='flex';c.innerHTML='';
+  S.pendingFiles.forEach(function(f){
+    var d=document.createElement('div');d.className='pf-chip';
+    d.innerHTML=fIco(f.type,f.name)+' <span style="max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+f.name+'</span> <span style="color:'+(f.ready?'var(--grn)':'var(--gold)')+'">'+( f.ready?'ok':'...')+'</span><span style="cursor:pointer;color:var(--mut);margin-left:4px" onclick="removePending(\''+f.id+'\')">x</span>';
+    c.appendChild(d);
+  });
+}
+function removePending(id){S.pendingFiles=S.pendingFiles.filter(function(f){return f.id!==id;});renderPending();}
+
+async function sendChat(){
+  var input=document.getElementById('chat-textarea');var text=input.value.trim();
+  if(!text&&!S.pendingFiles.length)return;
+  var display=text||(S.pendingFiles.length===1?'Attached: '+S.pendingFiles[0].name:'Attached '+S.pendingFiles.length+' files');
+  input.value='';input.style.height='auto';
+  var full=text;
+  if(S.pendingFiles.length){
+    full=(text||'Please analyse the attached file(s) honestly.')+S.pendingFiles.map(function(f){return'\n\n--- FILE: '+f.name+' ---\n'+f.content+'\n--- END ---';}).join('');
+    S.docs=S.docs.concat(S.pendingFiles.map(function(f){return Object.assign({},f,{context:'chat',ready:true});}));
+    S.pendingFiles=[];renderPending();renderDocs();updateMetrics();
+  }
+  addChatMsg('user',display);document.getElementById('send-btn').disabled=true;showTyping();
+  if(!S.apiKey){
+    await sleep(700);removeTyping();
+    addChatMsg('agent','I need an API key to respond.\n\nTap Add API Key at the top. Get one free at console.anthropic.com');
+    document.getElementById('send-btn').disabled=false;return;
+  }
+  var p=S.profile;
+  var dCtx=S.docs.length?'\n\nUSER DOCUMENTS:\n'+S.docs.map(function(d){return'- '+d.name+':\n'+(d.content||'').slice(0,800);}).join('\n\n'):'';
+  var sys='You are AfriSkill AI, honest career agent for African youth.\nProfile: '+p.fname+' '+p.lname+' | Email: '+p.email+' | Phone: '+p.phone+' | Country: '+p.country+' | Skills: '+p.skills.join(', ')+' | Target: '+p.dream+' | Goals: '+p.goals.join(', ')+' | Edu: '+p.edu+dCtx+'\nRULES: Never claim you sent emails or applications. Only real platforms: Fuzu BrighterMonday LinkedIn MyJobMag. Cover letters say copy and send yourself. Be specific to '+p.country+' and '+p.dream+'. End with one clear next action.';
+  try{
+    var hist=S.chatHistory.slice(-6);
+    var res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':S.apiKey,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:sys,messages:[...hist,{role:'user',content:full}]})});
+    var data=await res.json();
+    if(data.error)throw new Error(data.error.message);
+    removeTyping();addChatMsg('agent',data.content[0].text||'Empty response.');
+  }catch(e){removeTyping();addChatMsg('agent','Error: '+e.message+'\n\nCheck your API key at console.anthropic.com');}
+  document.getElementById('send-btn').disabled=false;
+}
+
+async function runTool(id,cardEl){
+  if(!S.apiKey){toast('Add your API key first',true);return;}
+  document.querySelectorAll('.tool-card').forEach(function(c){c.classList.remove('active');});cardEl.classList.add('active');
+  var box=document.getElementById('output-box');var content=document.getElementById('output-content');var title=document.getElementById('output-title');
+  box.style.display='block';content.textContent='';
+  var names={coverletter:'Cover Letter',cvreview:'CV Review',jobsearch:'Job Search Strategy',linkedin:'LinkedIn Profile',interview:'Interview Prep'};
+  title.textContent=names[id]||id;content.innerHTML='<div style="color:var(--mut);font-size:12px">Generating...</div>';
+  var p=S.profile;
+  var cv=(S.docs.find(function(d){return d.name.toLowerCase().includes('cv')||d.name.toLowerCase().includes('resume');})||{content:'No CV uploaded.'}).content.slice(0,2000);
+  var prompts={
+    coverletter:'Write a professional tailored cover letter for '+p.fname+' '+p.lname+' applying for '+( p.dream||'a professional')+' role.\nSkills: '+p.skills.join(', ')+' | Edu: '+p.edu+' | Country: '+p.country+' | Email: '+p.email+' | Phone: '+p.phone+'\nCV: '+cv+'\nRules: Address Dear Hiring Manager. Include email and phone. One page. End with: NOTE: This is a draft, personalise before sending.',
+    cvreview:'Honestly review:\nName: '+p.fname+' '+p.lname+' | Target: '+p.dream+' | Country: '+p.country+'\nSkills: '+p.skills.join(', ')+' | Edu: '+p.edu+'\nCV: '+cv+'\nProvide: 1.STRENGTHS 2.GAPS for '+p.dream+' 3.TOP 5 SPECIFIC IMPROVEMENTS 4.SKILLS TO ADD 5.RATING out of 10. Be direct and honest.',
+    jobsearch:'Job search strategy for '+p.fname+' targeting '+(p.dream||'professional roles')+' in '+(p.country||'Kenya')+'.\nSkills: '+p.skills.join(', ')+' | '+p.edu+'\nProvide: 1.TOP 5 REAL COMPANIES in '+p.country+' hiring now 2.EXACT job boards with URLs 3.NETWORKING tips 4.7-DAY ACTION PLAN 5.APPLICATION email template',
+    linkedin:'LinkedIn for '+p.fname+' '+p.lname+':\nTarget: '+p.dream+' | Country: '+p.country+' | Skills: '+p.skills.join(', ')+' | CV: '+cv+'\nWrite: 1.HEADLINE under 120 chars 2.ABOUT section 3 paragraphs first person 3.TOP 5 SKILLS 4.3 RECRUITER MESSAGE TEMPLATES for '+p.country,
+    interview:'Interview prep for '+p.fname+' targeting '+(p.dream||'professional')+' in '+(p.country||'Kenya')+'.\nSkills: '+p.skills.join(', ')+' | Edu: '+p.edu+'\nProvide: 1.TOP 10 INTERVIEW QUESTIONS 2.STAR answer guide 3.5 QUESTIONS to ask 4.PRESENTATION TIPS for '+p.country+' 5.SALARY RANGE and negotiation tips'
+  };
+  try{
+    var res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','x-api-key':S.apiKey,'anthropic-version':'2023-06-01'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1400,messages:[{role:'user',content:prompts[id]}]})});
+    var data=await res.json();
+    if(data.error)throw new Error(data.error.message);
+    content.textContent=data.content[0].text||'Empty response.';
+  }catch(e){content.textContent='Error: '+e.message;}
+}
+
+function copyOutput(){
+  var t=document.getElementById('output-content').textContent;
+  if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){toast('Copied!');});
+}
+
+function buildGuide(){
+  var days=[
+    {d:'Today',icon:'🔑',title:'Activate AI',tasks:['Go to console.anthropic.com','Sign up free and create API key','Tap Add API Key at the top','Ask the AI to review your CV']},
+    {d:'Day 2',icon:'📄',title:'Upload documents',tasks:['Tap the Docs tab','Select your CV using the file button','Upload your ICT Authority certificates','Ask AI Agent to review your CV']},
+    {d:'Day 3',icon:'💼',title:'Start applying',tasks:['Use Tools then Job Search Strategy','Use Tools then Cover Letter Generator','Apply to 3 real opportunities today','Track everything in a Google Sheet']},
+    {d:'Day 4',icon:'🤝',title:'Build network',tasks:['Use Tools then LinkedIn Profile','Update LinkedIn with AI content','Connect with 10 professionals','Send recruiter message templates']},
+    {d:'Day 5',icon:'🌐',title:'Go live online',tasks:['Create free GitHub account','Upload afriskill-ai.html as index.html','Enable GitHub Pages for a free URL','Share with classmates at UoE']},
+    {d:'Week 2',icon:'🏆',title:'Competition prep',tasks:['Write Tony Elumelu Foundation application','Record 60-second pitch video','Submit to Hult Prize at UoE','Apply to Google for Startups Africa']}
+  ];
+  var c=document.getElementById('guide-items');if(!c)return;
+  days.forEach(function(d){
+    var el=document.createElement('div');el.className='guide-item';
+    el.innerHTML='<div class="guide-left"><div style="font-size:18px;margin-bottom:2px">'+d.icon+'</div><div class="guide-day">'+d.d+'</div></div><div style="flex:1"><div class="guide-title">'+d.title+'</div>'+d.tasks.map(function(t){return'<div class="guide-task"><span style="color:var(--gold);flex-shrink:0">-></span><span>'+t+'</span></div>';}).join('')+'</div>';
+    c.appendChild(el);
+  });
+}
+
+function openModal(){document.getElementById('modal-overlay').classList.add('open');}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+function closeModalOutside(e){if(e.target===document.getElementById('modal-overlay'))closeModal();}
+
+function saveKey(){
+  var v=document.getElementById('api-key-input').value.trim();
+  if(!v.startsWith('sk-ant')){toast('Key must start with sk-ant-',true);return;}
+  S.apiKey=v;saveState();if(S.userId&&BACKEND_URL)syncToCloud();
+  var btn=document.getElementById('key-btn');btn.textContent='AI Live';btn.className='live';
+  var sub=document.getElementById('dash-sub');if(sub)sub.textContent='AI is live and ready.';
+  var as=document.getElementById('agent-status');if(as)as.innerHTML='<div class="agent-dot" style="background:var(--grn)"></div><span>Live - AI powered</span>';
+  document.getElementById('tools-sub').textContent='All tools are live and use your real profile.';
+  closeModal();toast('AI is now live!');
+}
+
+var toastTimer;
+function toast(msg,isErr){
+  var el=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  document.getElementById('toast-icon').textContent=isErr?'⚠️':'✅';
+  el.className=isErr?'err show':'show';
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){el.className=isErr?'err':'';},3000);
+}
+
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms);});}
+</script>
+</body>
+</html>
